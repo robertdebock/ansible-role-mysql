@@ -12,6 +12,13 @@
       when:
         - ansible_facts['os_family'] == "RedHat"
 
+    - name: Ensure ss is available on Suse
+      ansible.builtin.package:
+        name: iproute2
+        state: present
+      when:
+        - ansible_facts['os_family'] == "Suse"
+
     - name: Check if mysql is bound to 127.0.0.1
       ansible.builtin.command:
         cmd: ss -tulpen
