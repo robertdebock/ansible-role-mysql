@@ -20,6 +20,9 @@ _mysql_packages:
     - "{{ mysql_name }}-server"
     - "{{ mysql_name }}-devel"
     - python3-PyMySQL
+  Archlinux:
+    - "{{ mysql_name }}"
+    - python-pymysql
   Debian:
     - "{{ mysql_name }}-server"
     - python3-pymysql
@@ -54,12 +57,14 @@ mysql_service: "{{ _mysql_service[ansible_facts['os_family']][ansible_facts['dis
 
 _mysql_socket:
   default: /var/run/mysql/mysql.sock
+  Archlinux: /var/run/mysqld/mysqld.sock
   Debian: /var/run/mysqld/mysqld.sock
   RedHat: /var/lib/mysql/mysql.sock
 mysql_socket: "{{ _mysql_socket[ansible_facts['os_family']] | default(_mysql_socket['default']) }}"
 
 _mysql_configuration_destination:
   default: /etc/mysql/mariadb.conf.d
+  Archlinux: /etc/my.cnf.d
   RedHat: /etc/my.cnf.d
   Suse: /etc/my.cnf.d
 mysql_configuration_destination: "{{ _mysql_configuration_destination[ansible_facts['os_family']] | default(_mysql_configuration_destination['default']) }}"
