@@ -1,21 +1,36 @@
----
 - name: Converge
   hosts: all
   become: true
   gather_facts: true
-
-  roles:
-    - role: robertdebock.mysql
-      mysql_port: 3307
-      mysql_databases:
+  tasks:
+  - name: Converge with debug
+    block:
+    - name: Include robertdebock.mysql
+      ansible.builtin.include_role:
+        name: robertdebock.mysql
+      vars:
+        mysql_port: 3307
+        mysql_databases:
         - name: my_db
           encoding: utf8
           collation: utf8_bin
-        # - name: my_imported_db
-        #   # This file will be imported once at creation of the database.
-        #   initial_import: /path/to/dump.sql  # .gz or also allowed.
-      mysql_users:
+        mysql_users:
         - name: my_user
           password: my_pass
-          priv: "my_db.*:ALL"
+          priv: my_db.*:ALL
           update_password: on_create
+    rescue:
+    - name: DEBUG status
+      ansible.builtin.shell: systemctl status mariadb --no-pager -l 2>&1 | tail -30;
+        echo ---; journalctl -u mariadb --no-pager -n 60 2>&1; echo ---; journalctl
+        -u mariadb --no-pager -n 40; ls -la /var/lib/mysql | head; ls /etc/my.cnf.d
+        /run/mysqld 2>&1 | tail -30
+      register: dbg
+      changed_when: false
+      failed_when: false
+    - name: DEBUG print
+      ansible.builtin.debug:
+        msg: '{{ dbg.stdout_lines }}'
+    - name: DEBUG fail
+      ansible.builtin.fail:
+        msg: role failed (debug branch)
