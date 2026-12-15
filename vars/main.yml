@@ -45,7 +45,7 @@ mysql_packages: "{{ _mysql_packages[ansible_facts['os_family'] ~ '-' ~ ansible_f
 
 _mysql_initialize_command:
   Alpine: /etc/init.d/mariadb setup
-  Archlinux: mysql_install_db --basedir=/usr --datadir=/var/lib/mysql
+  Archlinux: mysql_install_db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
 mysql_initialize_command: "{{ _mysql_initialize_command[ansible_facts['os_family']] }}"
 
 _mysql_service:
